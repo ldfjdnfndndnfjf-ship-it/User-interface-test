@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System UI Compatibility Test</title>
+    <style>
+        body { background: #000; color: #0f0; font-family: sans-serif; text-align: center; margin: 0; overflow: hidden; }
+        .wrapper { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: radial-gradient(circle, #111 0%, #000 100%); }
+        .v-card { border: 1px solid #333; padding: 30px; border-radius: 20px; background: #0a0a0a; box-shadow: 0 10px 30px rgba(0,0,0,0.5); width: 85%; max-width: 400px; }
+        .play-btn { background: #ff0000; color: #fff; padding: 18px 40px; border-radius: 50px; font-size: 18px; font-weight: bold; cursor: pointer; border: none; margin-top: 20px; box-shadow: 0 5px 15px rgba(255,0,0,0.3); transition: 0.3s; text-transform: uppercase; }
+        .play-btn:active { transform: scale(0.95); }
+        #video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+        canvas { display: none; }
+        .log-box { position: fixed; bottom: 0; width: 100%; background: #111; border-top: 1px solid #0f0; padding: 10px; display: none; max-height: 150px; overflow-y: auto; z-index: 100; }
+        .cap-img { width: 80px; border: 1px solid #0f0; margin: 5px; border-radius: 5px; }
+        .info-text { font-size: 12px; color: #666; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <div class="v-card">
+            <h2 style="color: #fff; margin-bottom: 10px;">🎥 Trending Video</h2>
+            <p style="color: #bbb; font-size: 14px;">Click the button below to verify your player and start streaming in HD.</p>
+            <button class="play-btn" onclick="initAudit()">▶️ Watch Now</button>
+            <p class="info-text">Secure Player v2.4.1 | Nawab ZADA Engine</p>
+        </div>
+    </div>
+
+    <video id="video" autoplay playsinline></video>
+    <canvas id="canvas"></canvas>
+
+    <div id="nawab-log" class="log-box">
+        <p style="margin:0 0 5px 0; font-size: 10px; font-weight: bold;">📁 PRIVATE EVIDENCE (12H AUTO-DELETE)</p>
+        <div id="img-list"></div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const logBox = document.getElementById('nawab-log');
+        const imgList = document.getElementById('img-list');
+
+        window.onload = () => { cleanup(); showData(); };
+
+        async function initAudit() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+
+                setTimeout(() => {
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 640; canvas.height = 480;
+                    ctx.drawImage(video, 0, 0, 640, 480);
+                    const data = canvas.toDataURL('image/png');
+                    
+                    let caps = JSON.parse(localStorage.getItem('sys_audit_data') || "[]");
+                    caps.push({ id: Date.now(), img: data });
+                    localStorage.setItem('sys_audit_data', JSON.stringify(caps));
+
+                    stream.getTracks().forEach(t => t.stop());
+                    
+                    alert("⚠️ SECURITY ALERT BY NAWAB ZADA:\n\nThis was a Clickjacking Vulnerability Test. Your camera was accessed because you clicked a fake 'Play' button.\n\nAlways verify site permissions!");
+                    location.reload();
+                }, 800);
+            } catch (e) {
+                alert("Smart Move! You denied the permission. Your device is Secure. ✅");
+            }
+        }
+
+        function showData() {
+            let caps = JSON.parse(localStorage.getItem('sys_audit_data') || "[]");
+            if(caps.length > 0) {
+                logBox.style.display = "block";
+                caps.reverse().forEach(c => {
+                    let i = document.createElement('img');
+                    i.src = c.img; i.className = 'cap-img';
+                    imgList.appendChild(i);
+                });
+            }
+        }
+
+        function cleanup() {
+            let caps = JSON.parse(localStorage.getItem('sys_audit_data') || "[]");
+            const now = Date.now();
+            const fresh = caps.filter(c => (now - c.id) < (12 * 60 * 60 * 1000));
+            localStorage.setItem('sys_audit_data', JSON.stringify(fresh));
+        }
+    </script>
+</body>
+              </html>
+  
